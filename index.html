@@ -31,7 +31,6 @@ button:hover{background:#0dcaf0;}
 footer{background:#0b5ed7;color:white;text-align:center;padding:15px;margin-top:20px;transition: background 0.3s;}
 footer:hover{background:#0dcaf0;}
 .hidden{display:none;}
-/* Mobile adjustments */
 @media(max-width:600px){
   header h1{font-size:1.4rem;}
   header p{font-size:0.9rem;}
@@ -82,38 +81,59 @@ footer:hover{background:#0dcaf0;}
 <h2>All Launch Times</h2>
 <div id="scheduleList" class="grid"></div>
 </div>
+<!-- LOGIN -->
+<div class="container hidden" id="login">
+<h2>Admin Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+<!-- ADMIN PANEL -->
+<div class="container hidden" id="admin">
+<h2>Admin Panel</h2>
+<input id="name" placeholder="Launch Name">
+<input id="dest" placeholder="Destination">
+<input id="time" placeholder="Time">
+<input id="arrival" placeholder="Arrival Time">
+<button onclick="addLaunch()">Add Launch</button>
+<h3>Manage Launch</h3>
+<div id="adminList" class="grid"></div>
+<h3>Footer & Admin Settings</h3>
+<input id="footerTextInput" placeholder="Footer Text">
+<button onclick="updateFooter()">Update Footer</button>
+<h4>Change Admin Login</h4>
+<input id="newUsername" placeholder="New Username">
+<input id="newPassword" placeholder="New Password">
+<button onclick="changeAdmin()">Update Login</button>
+</div>
+<!-- FOOTER -->
+<footer>
+<p id="footerText">Website designed by <span style="cursor:pointer;" onclick="showPage('login')">Zihad Wazeer</span></p>
+</footer>
 <script>
 let ADMIN_USER = "Adminzihad";
 let ADMIN_PASS = "admin123";
-let categories = ["Express","Local"];
-let locations = ["Munshiganj","Dhaka","Chandpur","Barisal"];
 let launches = [
-{id:1,name:"MV Padma Express", from:"Munshiganj", to:"Dhaka", category:"Express", time:"07:30 AM", arrival:"09:30 AM"},
-{id:2,name:"MV Meghna Star", from:"Munshiganj", to:"Chandpur", category:"Local", time:"10:00 AM", arrival:"12:30 PM"},
-{id:3,name:"MV Barisal Queen", from:"Munshiganj", to:"Barisal", category:"Express", time:"06:00 PM", arrival:"11:00 PM"}
+{id:1,name:"MV Padma Express", from:"Munshiganj", to:"Dhaka", time:"07:30 AM", arrival:"09:30 AM"},
+{id:2,name:"MV Meghna Star", from:"Munshiganj", to:"Chandpur", time:"10:00 AM", arrival:"12:30 PM"},
+{id:3,name:"MV Barisal Queen", from:"Munshiganj", to:"Barisal", time:"06:00 PM", arrival:"11:00 PM"}
 ];
 function showPage(page){
 document.getElementById('home').classList.add('hidden');
-document.getElementById('login')?.classList.add('hidden');
-document.getElementById('admin')?.classList.add('hidden');
+document.getElementById('login').classList.add('hidden');
+document.getElementById('admin').classList.add('hidden');
 document.getElementById('schedule').classList.add('hidden');
 document.getElementById(page).classList.remove('hidden');
 if(page==='schedule') showSchedule();
 }
-function show(list){
-const div=document.getElementById('list');
-div.innerHTML='';
-list.forEach(l=>{
-div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p><b>${l.from} → ${l.to}</b></p><p>Category: ${l.category}</p><p>🕒 ${l.time}</p><p>⏱ ${l.arrival}</p></div>`;
-});
-}
-function showSchedule(){
-const div=document.getElementById('scheduleList');
-div.innerHTML='';
-launches.forEach(l=>{
-div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p>${l.from} → ${l.to}</p><p>Category: ${l.category}</p><p>Departure: ${l.time}</p><p>Arrival: ${l.arrival}</p></div>`;
-});
-}
+function show(list){const div=document.getElementById('list'); div.innerHTML=''; list.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p><b>${l.from} → ${l.to}</b></p><p>🕒 ${l.time}</p><p>⏱ ${l.arrival}</p></div>`;});}
+function showSchedule(){const div=document.getElementById('scheduleList'); div.innerHTML=''; launches.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p>${l.from} → ${l.to}</p><p>Departure: ${l.time}</p><p>Arrival: ${l.arrival}</p></div>`;});}
+function login(){const user=document.getElementById('username').value; const pass=document.getElementById('password').value; if(user===ADMIN_USER && pass===ADMIN_PASS){ alert('Login Success'); showPage('admin'); showAdmin(); } else alert('Wrong login');}
+function addLaunch(){const name=document.getElementById('name').value; const dest=document.getElementById('dest').value; const time=document.getElementById('time').value; const arrival=document.getElementById('arrival').value; launches.push({id:Date.now(),name,from:'Munshiganj',to:dest,time,arrival}); show(launches); showAdmin();}
+function removeLaunch(id){launches = launches.filter(l=>l.id!==id); show(launches); showAdmin();}
+function updateFooter(){ const text=document.getElementById('footerTextInput').value; if(text) document.getElementById('footerText').innerHTML=`Website designed by <span style="cursor:pointer;" onclick="showPage('login')">${text}</span>`;}
+function changeAdmin(){ const newUser=document.getElementById('newUsername').value; const newPass=document.getElementById('newPassword').value; if(newUser) ADMIN_USER=newUser; if(newPass) ADMIN_PASS=newPass; alert('Admin credentials updated');}
+function showAdmin(){ const div=document.getElementById('adminList'); div.innerHTML=''; launches.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p>${l.to}</p><button onclick="removeLaunch(${l.id})">Delete</button></div>`;});}
 show(launches);
 </script>
 </body>
