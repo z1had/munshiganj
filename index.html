@@ -9,7 +9,7 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;transition: all 0.3s ease;}
 body{background:#eef5ff;}
 header{background:linear-gradient(135deg,#0b5ed7,#0dcaf0);color:#fff;padding:15px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.2);}
-header h1{font-size:1.8rem; animation: fadeInDown 1s ease;}
+header h1{font-size:1.4rem; animation: fadeInDown 1s ease;}
 header p{font-size:1rem; animation: fadeInUp 1s ease;}
 @keyframes fadeInDown {0%{opacity:0; transform: translateY(-20px);} 100%{opacity:1; transform: translateY(0);}}
 @keyframes fadeInUp {0%{opacity:0; transform: translateY(20px);} 100%{opacity:1; transform: translateY(0);}}
@@ -32,7 +32,7 @@ footer{background:#0b5ed7;color:white;text-align:center;padding:15px;margin-top:
 footer:hover{background:#0dcaf0;}
 .hidden{display:none;}
 @media(max-width:600px){
-  header h1{font-size:1.4rem;}
+  header h1{font-size:1.2rem;}
   header p{font-size:0.9rem;}
   input,select,button{width:100%;}
   .search-box{flex-direction:column;}
@@ -81,14 +81,12 @@ footer:hover{background:#0dcaf0;}
 <h2>All Launch Times</h2>
 <div id="scheduleList" class="grid"></div>
 </div>
-<!-- LOGIN -->
 <div class="container hidden" id="login">
 <h2>Admin Login</h2>
 <input id="username" placeholder="Username">
 <input id="password" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
 </div>
-<!-- ADMIN PANEL -->
 <div class="container hidden" id="admin">
 <h2>Admin Panel</h2>
 <input id="name" placeholder="Launch Name">
@@ -106,7 +104,6 @@ footer:hover{background:#0dcaf0;}
 <input id="newPassword" placeholder="New Password">
 <button onclick="changeAdmin()">Save Login</button>
 </div>
-<!-- FOOTER -->
 <footer>
 <p id="footerText">Website designed by <span style="cursor:pointer;" onclick="showPage('login')">Zihad Wazeer</span></p>
 </footer>
@@ -114,18 +111,43 @@ footer:hover{background:#0dcaf0;}
 let ADMIN_USER = "User";
 let ADMIN_PASS = "zihadtisha";
 let launches = [
-{id:1,name:"MV Padma Express", from:"Munshiganj", to:"Dhaka", time:"07:30 AM", arrival:"09:30 AM"},
-{id:2,name:"MV Meghna Star", from:"Munshiganj", to:"Chandpur", time:"10:00 AM", arrival:"12:30 PM"},
-{id:3,name:"MV Barisal Queen", from:"Munshiganj", to:"Barisal", time:"06:00 PM", arrival:"11:00 PM"}
+// Munshiganj → Dhaka
+{id:1, name:"SonarTori-4 / Jamal-1", from:"Munshiganj", to:"Dhaka", time:"08:10 AM", arrival:"09:10 AM"},
+{id:2, name:"SonarTori-3", from:"Munshiganj", to:"Dhaka", time:"09:40 AM", arrival:"10:40 AM"},
+{id:3, name:"Miraj-1", from:"Munshiganj", to:"Dhaka", time:"10:40 AM", arrival:"11:40 AM"},
+{id:4, name:"Naim Mim-2 (via Mirkadim)", from:"Munshiganj", to:"Dhaka", time:"10:50 AM", arrival:"11:50 AM"},
+{id:5, name:"Eagle-3", from:"Munshiganj", to:"Dhaka", time:"11:15 AM", arrival:"12:15 PM"},
+{id:6, name:"Al Borak", from:"Munshiganj", to:"Dhaka", time:"12:00 PM", arrival:"01:00 PM"},
+{id:7, name:"Eagle-7/9 or Bogdadiya-8", from:"Munshiganj", to:"Dhaka", time:"12:30 PM", arrival:"01:30 PM"},
+{id:8, name:"Bogdadiya-13", from:"Munshiganj", to:"Dhaka", time:"01:10 PM", arrival:"02:10 PM"},
+{id:9, name:"Parabat-8 / Mayur-2", from:"Munshiganj", to:"Dhaka", time:"01:40 PM", arrival:"02:40 PM"},
+{id:10, name:"Asa Jaoa-4", from:"Munshiganj", to:"Dhaka", time:"02:00 PM", arrival:"03:00 PM"},
+{id:11, name:"Rof Rof-7", from:"Munshiganj", to:"Dhaka", time:"02:20 PM", arrival:"03:20 PM"},
+{id:12, name:"Ab E Jam Jam-7", from:"Munshiganj", to:"Dhaka", time:"03:20 PM", arrival:"04:20 PM"},
+{id:13, name:"Awlad-2 / Jhanda-2 / Seven C", from:"Munshiganj", to:"Dhaka", time:"04:00 PM", arrival:"05:00 PM"},
+{id:14, name:"Agradoot Plus", from:"Munshiganj", to:"Dhaka", time:"04:30 PM", arrival:"05:30 PM"},
+{id:15, name:"SonarTori-2", from:"Munshiganj", to:"Dhaka", time:"05:55 PM", arrival:"06:55 PM"},
+{id:16, name:"Bogdadiya-7", from:"Munshiganj", to:"Dhaka", time:"07:10 PM", arrival:"08:10 PM"},
+// Dhaka → Munshiganj
+{id:17, name:"Imam Hasan", from:"Dhaka", to:"Munshiganj", time:"06:00 AM", arrival:"07:00 AM"},
+{id:18, name:"SonarTori-2/1", from:"Dhaka", to:"Munshiganj", time:"07:20 AM", arrival:"08:20 AM"},
+{id:19, name:"Agradoot Plus", from:"Dhaka", to:"Munshiganj", time:"08:00 AM", arrival:"09:00 AM"},
+{id:20, name:"Naria-5 (Sadarghat)", from:"Dhaka", to:"Munshiganj", time:"08:00 AM", arrival:"09:00 AM"},
+{id:21, name:"Bogdadiya-7", from:"Dhaka", to:"Munshiganj", time:"08:35 AM", arrival:"09:35 AM"},
+{id:22, name:"Awlad-2 / Jhanda-2 / Seven C (Sadarghat)", from:"Dhaka", to:"Munshiganj", time:"08:40 AM", arrival:"09:40 AM"},
+{id:23, name:"Mitali-5 / Ab E Jam Jam-1", from:"Dhaka", to:"Munshiganj", time:"09:50 AM", arrival:"10:50 AM"},
+{id:24, name:"Awlad-6 / Swarnadweep-8", from:"Dhaka", to:"Munshiganj", time:"10:25 AM", arrival:"11:25 AM"},
+{id:25, name:"Imam Hasan-2/5", from:"Dhaka", to:"Munshiganj", time:"11:45 AM", arrival:"12:45 PM"},
+{id:26, name:"Miraj-1 (Sadarghat)", from:"Dhaka", to:"Munshiganj", time:"01:00 PM", arrival:"02:00 PM"},
+{id:27, name:"Naim Mim-2 (Sadarghat via Mirkadim)", from:"Dhaka", to:"Munshiganj", time:"02:00 PM", arrival:"03:00 PM"},
+{id:28, name:"Eagle-4", from:"Dhaka", to:"Munshiganj", time:"02:30 PM", arrival:"03:30 PM"},
+{id:29, name:"Al Borak", from:"Dhaka", to:"Munshiganj", time:"03:30 PM", arrival:"04:30 PM"},
+{id:30, name:"Eagle-3", from:"Dhaka", to:"Munshiganj", time:"04:30 PM", arrival:"05:30 PM"},
+{id:31, name:"SonarTori-3/4", from:"Dhaka", to:"Munshiganj", time:"05:30 PM", arrival:"06:30 PM"},
+{id:32, name:"Eagle-7/9 or Bogdadiya-8", from:"Dhaka", to:"Munshiganj", time:"06:30 PM", arrival:"07:30 PM"},
+{id:33, name:"SonarTori-4 / Jamal-1", from:"Dhaka", to:"Munshiganj", time:"07:45 PM", arrival:"08:45 PM"}
 ];
-function showPage(page){
-document.getElementById('home').classList.add('hidden');
-document.getElementById('login').classList.add('hidden');
-document.getElementById('admin').classList.add('hidden');
-document.getElementById('schedule').classList.add('hidden');
-document.getElementById(page).classList.remove('hidden');
-if(page==='schedule') showSchedule();
-}
+function showPage(page){document.getElementById('home').classList.add('hidden');document.getElementById('login').classList.add('hidden');document.getElementById('admin').classList.add('hidden');document.getElementById('schedule').classList.add('hidden');document.getElementById(page).classList.remove('hidden');if(page==='schedule') showSchedule();}
 function show(list){const div=document.getElementById('list'); div.innerHTML=''; list.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p><b>${l.from} → ${l.to}</b></p><p>🕒 ${l.time}</p><p>⏱ ${l.arrival}</p></div>`;});}
 function showSchedule(){const div=document.getElementById('scheduleList'); div.innerHTML=''; launches.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p>${l.from} → ${l.to}</p><p>Departure: ${l.time}</p><p>Arrival: ${l.arrival}</p></div>`;});}
 function login(){const user=document.getElementById('username').value; const pass=document.getElementById('password').value; if(user===ADMIN_USER && pass===ADMIN_PASS){ alert('Login Success'); showPage('admin'); showAdmin(); } else alert('Wrong login');}
