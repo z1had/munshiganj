@@ -1,162 +1,123 @@
+const http = require("http");
+
+// Mock data
+const results = [
+  {
+    roll: "123456",
+    reg: "654321",
+    board: "dhaka",
+    exam: "ssc",
+    name: "Rahim",
+    gpa: "5.00"
+  },
+  {
+    roll: "111111",
+    reg: "222222",
+    board: "rajshahi",
+    exam: "hsc",
+    name: "Karim",
+    gpa: "4.50"
+  }
+];
+
+const html = `
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Munshiganj Launch Schedule</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;transition: all 0.3s ease;}
-body{background:#eef5ff;}
-header{background:linear-gradient(135deg,#0b5ed7,#0dcaf0);color:#fff;padding:15px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.2);}
-header h1{font-size:1.4rem; animation: fadeInDown 1s ease;}
-header p{font-size:1rem; animation: fadeInUp 1s ease;}
-@keyframes fadeInDown {0%{opacity:0; transform: translateY(-20px);} 100%{opacity:1; transform: translateY(0);}}
-@keyframes fadeInUp {0%{opacity:0; transform: translateY(20px);} 100%{opacity:1; transform: translateY(0);}}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;background:#fff;padding:10px;position:sticky;top:0;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
-nav a{color:#0b5ed7;text-decoration:none;font-weight:600;cursor:pointer;transition:0.3s;}
-nav a:hover{color:#0dcaf0;}
-.container{max-width:1100px;margin:auto;padding:15px;}
-.search-box{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px;}
-input,select,button{padding:10px;border-radius:8px;border:1px solid #ddd;flex:1;transition:0.3s;}
-input:focus, select:focus{border-color:#0dcaf0; outline:none;}
-button{background:#0b5ed7;color:#fff;border:none;cursor:pointer;box-shadow:0 3px 6px rgba(0,0,0,0.1);}
-button:hover{background:#0dcaf0;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;}
-.card{background:#fff;padding:15px;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,0.05);transition: transform 0.3s, box-shadow 0.3s;}
-.card:hover{transform: translateY(-5px);box-shadow:0 10px 20px rgba(0,0,0,0.15);}
-.card h4{color:#0b5ed7;margin-bottom:5px;}
-.card p{margin-bottom:5px;}
-.alert{background:#fff3cd;color:#856404;padding:10px;border-radius:8px;margin-bottom:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
-footer{background:#0b5ed7;color:white;text-align:center;padding:15px;margin-top:20px;transition: background 0.3s;}
-footer:hover{background:#0dcaf0;}
-.hidden{display:none;}
-@media(max-width:600px){
-  header h1{font-size:1.2rem;}
-  header p{font-size:0.9rem;}
-  input,select,button{width:100%;}
-  .search-box{flex-direction:column;}
-  .grid{grid-template-columns:1fr;}
-}
-</style>
+  <title>Result Checker</title>
+  <style>
+    body { font-family: Arial; text-align:center; margin-top:50px; }
+    input, select { padding:10px; margin:5px; width:200px; }
+    button { padding:10px; background:green; color:white; border:none; }
+  </style>
 </head>
 <body>
-<header>
-<h1>Munshiganj Launch Schedule</h1>
-<p>সহজে লঞ্চের সময়সূচী খুঁজুন</p>
-</header>
-<nav>
-<a onclick="showPage('home')">Home</a>
-<a onclick="showPage('schedule')">Schedule</a>
-</nav>
-<div class="container" id="home">
-<div class="search-box">
-<select id="from">
-<option value="">--Select From--</option>
-<option value="Munshiganj">Munshiganj</option>
-<option value="Dhaka">Dhaka</option>
-<option value="Chandpur">Chandpur</option>
-<option value="Barisal">Barisal</option>
-</select>
-<select id="to">
-<option value="">--Select To--</option>
-<option value="Dhaka">Dhaka</option>
-<option value="Chandpur">Chandpur</option>
-<option value="Barisal">Barisal</option>
-<option value="Munshiganj">Munshiganj</option>
-</select>
-<select id="filter" onchange="filterSchedule()">
-<option value="all">All</option>
-<option value="Dhaka">Dhaka</option>
-<option value="Chandpur">Chandpur</option>
-<option value="Barisal">Barisal</option>
-</select>
-<button onclick="searchLaunch()">Search</button>
-</div>
-<div class="alert">⚠️ আবহাওয়া খারাপ হলে লঞ্চ দেরি হতে পারে</div>
-<h3>All Launch Schedule</h3>
-<div id="list" class="grid"></div>
-</div>
-<div class="container hidden" id="schedule">
-<h2>All Launch Times</h2>
-<div id="scheduleList" class="grid"></div>
-</div>
-<div class="container hidden" id="login">
-<h2>Admin Login</h2>
-<input id="username" placeholder="Username">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-</div>
-<div class="container hidden" id="admin">
-<h2>Admin Panel</h2>
-<input id="name" placeholder="Launch Name">
-<input id="dest" placeholder="Destination">
-<input id="time" placeholder="Time">
-<input id="arrival" placeholder="Arrival Time">
-<button onclick="addLaunch()">Add Launch</button>
-<h3>Manage Launch</h3>
-<div id="adminList" class="grid"></div>
-<h3>Footer & Admin Settings</h3>
-<input id="footerTextInput" placeholder="Footer Text">
-<button onclick="updateFooter()">Save Footer</button>
-<h4>Change Admin Login</h4>
-<input id="newUsername" placeholder="New Username">
-<input id="newPassword" placeholder="New Password">
-<button onclick="changeAdmin()">Save Login</button>
-</div>
-<footer>
-<p id="footerText">Website designed by <span style="cursor:pointer;" onclick="showPage('login')">Zihad Wazeer</span></p>
-</footer>
+
+<h2>Education Board Result Checker</h2>
+
+<select id="exam">
+  <option value="ssc">SSC</option>
+  <option value="hsc">HSC</option>
+</select><br>
+
+<select id="board">
+  <option value="dhaka">Dhaka</option>
+  <option value="rajshahi">Rajshahi</option>
+</select><br>
+
+<input id="roll" placeholder="Roll"><br>
+<input id="reg" placeholder="Registration"><br>
+
+<button onclick="checkResult()">Get Result</button>
+
+<div id="result"></div>
+
 <script>
-let ADMIN_USER = "User";
-let ADMIN_PASS = "zihadtisha";
-let launches = [
-// Munshiganj → Dhaka
-{id:1, name:"SonarTori-4 / Jamal-1", from:"Munshiganj", to:"Dhaka", time:"08:10 AM", arrival:"09:10 AM"},
-{id:2, name:"SonarTori-3", from:"Munshiganj", to:"Dhaka", time:"09:40 AM", arrival:"10:40 AM"},
-{id:3, name:"Miraj-1", from:"Munshiganj", to:"Dhaka", time:"10:40 AM", arrival:"11:40 AM"},
-{id:4, name:"Naim Mim-2 (via Mirkadim)", from:"Munshiganj", to:"Dhaka", time:"10:50 AM", arrival:"11:50 AM"},
-{id:5, name:"Eagle-3", from:"Munshiganj", to:"Dhaka", time:"11:15 AM", arrival:"12:15 PM"},
-{id:6, name:"Al Borak", from:"Munshiganj", to:"Dhaka", time:"12:00 PM", arrival:"01:00 PM"},
-{id:7, name:"Eagle-7/9 or Bogdadiya-8", from:"Munshiganj", to:"Dhaka", time:"12:30 PM", arrival:"01:30 PM"},
-{id:8, name:"Bogdadiya-13", from:"Munshiganj", to:"Dhaka", time:"01:10 PM", arrival:"02:10 PM"},
-{id:9, name:"Parabat-8 / Mayur-2", from:"Munshiganj", to:"Dhaka", time:"01:40 PM", arrival:"02:40 PM"},
-{id:10, name:"Asa Jaoa-4", from:"Munshiganj", to:"Dhaka", time:"02:00 PM", arrival:"03:00 PM"},
-{id:11, name:"Rof Rof-7", from:"Munshiganj", to:"Dhaka", time:"02:20 PM", arrival:"03:20 PM"},
-{id:12, name:"Ab E Jam Jam-7", from:"Munshiganj", to:"Dhaka", time:"03:20 PM", arrival:"04:20 PM"},
-{id:13, name:"Awlad-2 / Jhanda-2 / Seven C", from:"Munshiganj", to:"Dhaka", time:"04:00 PM", arrival:"05:00 PM"},
-{id:14, name:"Agradoot Plus", from:"Munshiganj", to:"Dhaka", time:"04:30 PM", arrival:"05:30 PM"},
-{id:15, name:"SonarTori-2", from:"Munshiganj", to:"Dhaka", time:"05:55 PM", arrival:"06:55 PM"},
-{id:16, name:"Bogdadiya-7", from:"Munshiganj", to:"Dhaka", time:"07:10 PM", arrival:"08:10 PM"},
-// Dhaka → Munshiganj
-{id:17, name:"Imam Hasan", from:"Dhaka", to:"Munshiganj", time:"06:00 AM", arrival:"07:00 AM"},
-{id:18, name:"SonarTori-2/1", from:"Dhaka", to:"Munshiganj", time:"07:20 AM", arrival:"08:20 AM"},
-{id:19, name:"Agradoot Plus", from:"Dhaka", to:"Munshiganj", time:"08:00 AM", arrival:"09:00 AM"},
-{id:20, name:"Naria-5 (Sadarghat)", from:"Dhaka", to:"Munshiganj", time:"08:00 AM", arrival:"09:00 AM"},
-{id:21, name:"Bogdadiya-7", from:"Dhaka", to:"Munshiganj", time:"08:35 AM", arrival:"09:35 AM"},
-{id:22, name:"Awlad-2 / Jhanda-2 / Seven C (Sadarghat)", from:"Dhaka", to:"Munshiganj", time:"08:40 AM", arrival:"09:40 AM"},
-{id:23, name:"Mitali-5 / Ab E Jam Jam-1", from:"Dhaka", to:"Munshiganj", time:"09:50 AM", arrival:"10:50 AM"},
-{id:24, name:"Awlad-6 / Swarnadweep-8", from:"Dhaka", to:"Munshiganj", time:"10:25 AM", arrival:"11:25 AM"},
-{id:25, name:"Imam Hasan-2/5", from:"Dhaka", to:"Munshiganj", time:"11:45 AM", arrival:"12:45 PM"},
-{id:26, name:"Miraj-1 (Sadarghat)", from:"Dhaka", to:"Munshiganj", time:"01:00 PM", arrival:"02:00 PM"},
-{id:27, name:"Naim Mim-2 (Sadarghat via Mirkadim)", from:"Dhaka", to:"Munshiganj", time:"02:00 PM", arrival:"03:00 PM"},
-{id:28, name:"Eagle-4", from:"Dhaka", to:"Munshiganj", time:"02:30 PM", arrival:"03:30 PM"},
-{id:29, name:"Al Borak", from:"Dhaka", to:"Munshiganj", time:"03:30 PM", arrival:"04:30 PM"},
-{id:30, name:"Eagle-3", from:"Dhaka", to:"Munshiganj", time:"04:30 PM", arrival:"05:30 PM"},
-{id:31, name:"SonarTori-3/4", from:"Dhaka", to:"Munshiganj", time:"05:30 PM", arrival:"06:30 PM"},
-{id:32, name:"Eagle-7/9 or Bogdadiya-8", from:"Dhaka", to:"Munshiganj", time:"06:30 PM", arrival:"07:30 PM"},
-{id:33, name:"SonarTori-4 / Jamal-1", from:"Dhaka", to:"Munshiganj", time:"07:45 PM", arrival:"08:45 PM"}
-];
-function showPage(page){document.getElementById('home').classList.add('hidden');document.getElementById('login').classList.add('hidden');document.getElementById('admin').classList.add('hidden');document.getElementById('schedule').classList.add('hidden');document.getElementById(page).classList.remove('hidden');if(page==='schedule') showSchedule();}
-function show(list){const div=document.getElementById('list'); div.innerHTML=''; list.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p><b>${l.from} → ${l.to}</b></p><p>🕒 ${l.time}</p><p>⏱ ${l.arrival}</p></div>`;});}
-function showSchedule(){const div=document.getElementById('scheduleList'); div.innerHTML=''; launches.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p>${l.from} → ${l.to}</p><p>Departure: ${l.time}</p><p>Arrival: ${l.arrival}</p></div>`;});}
-function login(){const user=document.getElementById('username').value; const pass=document.getElementById('password').value; if(user===ADMIN_USER && pass===ADMIN_PASS){ alert('Login Success'); showPage('admin'); showAdmin(); } else alert('Wrong login');}
-function addLaunch(){const name=document.getElementById('name').value; const dest=document.getElementById('dest').value; const time=document.getElementById('time').value; const arrival=document.getElementById('arrival').value; launches.push({id:Date.now(),name,from:'Munshiganj',to:dest,time,arrival}); show(launches); showAdmin();}
-function removeLaunch(id){launches = launches.filter(l=>l.id!==id); show(launches); showAdmin();}
-function updateFooter(){ const text=document.getElementById('footerTextInput').value; if(text) document.getElementById('footerText').innerHTML=`Website designed by <span style="cursor:pointer;" onclick="showPage('login')">${text}</span>`;}
-function changeAdmin(){ const newUser=document.getElementById('newUsername').value; const newPass=document.getElementById('newPassword').value; if(newUser) ADMIN_USER=newUser; if(newPass) ADMIN_PASS=newPass; alert('Admin credentials updated');}
-function showAdmin(){ const div=document.getElementById('adminList'); div.innerHTML=''; launches.forEach(l=>{div.innerHTML+=`<div class='card'><h4>${l.name}</h4><p>${l.to}</p><button onclick="removeLaunch(${l.id})">Delete</button></div>`;});}
-show(launches);
+function checkResult() {
+  const data = {
+    roll: document.getElementById("roll").value,
+    reg: document.getElementById("reg").value,
+    board: document.getElementById("board").value,
+    exam: document.getElementById("exam").value
+  };
+
+  fetch("/check", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  })
+  .then(res => res.json())
+  .then(res => {
+    if(res.success){
+      document.getElementById("result").innerHTML =
+        "<p>Name: " + res.data.name + "</p>" +
+        "<p>GPA: " + res.data.gpa + "</p>";
+    } else {
+      document.getElementById("result").innerHTML =
+        "<p style='color:red'>" + res.message + "</p>";
+    }
+  });
+}
 </script>
+
 </body>
 </html>
+`;
+
+const server = http.createServer((req, res) => {
+  if (req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end(html);
+  }
+
+  if (req.method === "POST" && req.url === "/check") {
+    let body = "";
+
+    req.on("data", chunk => {
+      body += chunk.toString();
+    });
+
+    req.on("end", () => {
+      const { roll, reg, board, exam } = JSON.parse(body);
+
+      const result = results.find(r =>
+        r.roll === roll &&
+        r.reg === reg &&
+        r.board === board &&
+        r.exam === exam
+      );
+
+      res.writeHead(200, { "Content-Type": "application/json" });
+
+      if (result) {
+        res.end(JSON.stringify({ success: true, data: result }));
+      } else {
+        res.end(JSON.stringify({ success: false, message: "Result not found" }));
+      }
+    });
+  }
+});
+
+server.listen(3000, () => {
+  console.log("Server running: http://localhost:3000");
+});
